@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samantha's Advent Calendar</title>
+  <style>
+    :root {
+      --bg: #130f14;
+      --surface: #1d171f;
+      --surface-hover: #28202b;
+      --border: #3a2d3e;
+      --accent: #ec4899;
+      --accent-hover: #f472b6;
+      --accent-soft: rgba(236, 72, 153, 0.14);
+      --rose-gold: #f5b7c7;
+      --text: #f8f4f9;
+      --muted: #a695ab;
+      --unlocked-bg: #231826;
+      --unlocked-border: #703457;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at top center, rgba(236, 72, 153, 0.08), transparent 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.25rem 4rem;
+      line-height: 1.5;
+    }
+
+    header {
+      text-align: center;
+      max-width: 640px;
+      margin-bottom: 2.25rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.85rem, 4.5vw, 2.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header h1 span {
+      color: var(--accent-hover);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .preview-banner {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--rose-gold);
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    /* Full-width banner styling for the Dec 1-9 Make-Up Day */
+    .tile.makeup-tile {
+      grid-column: 1 / -1;
+      aspect-ratio: auto;
+      min-height: 96px;
+      flex-direction: row;
+      align-items: center;
+      padding: 1.15rem 1.35rem;
+      background: linear-gradient(135deg, #241827 0%, #1d171f 100%);
+      border-color: rgba(236, 72, 153, 0.45);
+    }
+
+    .tile.makeup-tile .makeup-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .tile.makeup-tile .tile-day {
+      font-size: 1.35rem;
+    }
+
+    .tile:hover:not(.locked) {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.12);
+    }
+
+    .tile.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .tile.opened {
+      background: var(--unlocked-bg);
+      border-color: var(--unlocked-border);
+    }
+
+    .tile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tile-day {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tile.opened .tile-day {
+      color: var(--rose-gold);
+    }
+
+    .tile-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tile.available .tile-status {
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .tile.opened .tile-status {
+      color: #e89ec0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 11, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 470px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-date {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-hover);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-note {
+      color: var(--text);
+      font-size: 0.98rem;
+      margin-bottom: 1.35rem;
+      white-space: pre-line;
+    }
+
+    .gift-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .gift-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .gift-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .gift-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      color: var(--rose-gold);
+      word-break: break-all;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--rose-gold);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 100%;
+      text-align: center;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .shake {
+      animation: shake 0.3s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span>Samantha's</span> Advent Calendar</h1>
+    <p>A little something every day from December 10 through Christmas.</p>
+    <div id="previewBanner" class="preview-banner">Preview Mode Active — All dates unlocked for testing</div>
+  </header>
+
+  <main class="grid" id="calendarGrid"></main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-date" id="modalDate"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-note" id="modalNote"></p>
+      <div class="gift-box">
+        <div class="gift-label" id="giftLabel">Digital Token</div>
+        <div class="gift-code-row">
+          <span class="gift-code" id="giftCode"></span>
+          <div class="btn-group">
+            <a class="btn btn-outline" id="openLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">Open Link</a>
+            <button class="btn" id="copyBtn">Copy</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-secondary" id="closeBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Edit your Make-Up Day & Dec 10–25 gifts below
+    // Leave "TBD" for future days you haven't bought yet!
+    // =========================================================================
+    const TARGET_YEAR = 2026;
+    const TARGET_MONTH = 11; // 0-indexed: 11 = December
+
+    const GIFTS = [
+      {
+        id: "makeup",
+        unlockDay: 10, // Unlocks on Dec 10 alongside Day 10
+        isMakeup: true,
+        dateLabel: "December 1 – 9",
+        badge: "Catch-Up Vault",
+        displayDay: "Make-Up Day (Dec 1–9)",
+        title: "Better Late Than Never",
+        note: "Since we're starting on the 10th, here is a make-up to cover the first nine days of December.",
+        label: "Sanrio Crocs from Your Throne Wishlist",
+      },
+      {
+        id: "dec-10",
+        unlockDay: 10,
+        dateLabel: "December 10, 2026",
+        badge: "Dec",
+        displayDay: "10",
+        title: "Day 10: Morning Fuel",
+        note: "Official kickoff—Dunkin' on me.",
+        label: "(Card # & PIN)",
+        code: "TBD"
+      },
+      {
+        id: "dec-11",
+        unlockDay: 11,
+        dateLabel: "December 11, 2026",
+        badge: "Dec",
+        displayDay: "11",
+        title: "Day 11: TBD",
+        note: "TBD.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-12",
+        unlockDay: 12,
+        dateLabel: "December 12, 2026",
+        badge: "Dec",
+        displayDay: "12",
+        title: "Day 12: TBD",
+        note: "Note.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-13",
+        unlockDay: 13,
+        dateLabel: "December 13, 2026",
+        badge: "Dec",
+        displayDay: "13",
+        title: "Day 13: Weekend Vibe",
+        note: "STBD.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-14",
+        unlockDay: 14,
+        dateLabel: "December 14, 2026",
+        badge: "Dec",
+        displayDay: "14",
+        title: "Day 14: Sunday Reset",
+        note: "TBD.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-15",
+        unlockDay: 15,
+        dateLabel: "December 15, 2026",
+        badge: "Dec",
+        displayDay: "15",
+        title: "Day 15: Monday Boost",
+        note: "TBD.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-16",
+        unlockDay: 16,
+        dateLabel: "December 16, 2026",
+        badge: "Dec",
+        displayDay: "16",
+        title: "Day 16: Halfway Point",
+        note: "TBD.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-17",
+        unlockDay: 17,
+        dateLabel: "December 17, 2026",
+        badge: "Dec",
+        displayDay: "17",
+        title: "Day 17: Just Because",
+        note: "One week out from Christmas Eve.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-18",
+        unlockDay: 18,
+        dateLabel: "December 18, 2026",
+        badge: "Dec",
+        displayDay: "18",
+        title: "Day 18: Friday Night",
+        note: "TBD.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-19",
+        unlockDay: 19,
+        dateLabel: "December 19, 2026",
+        badge: "Dec",
+        displayDay: "19",
+        title: "Day 19: Saturday Run",
+        note: "TBD.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-20",
+        unlockDay: 20,
+        dateLabel: "December 20, 2026",
+        badge: "Dec",
+        displayDay: "20",
+        title: "Day 20: Cozy Sunday",
+        note: "Five days left.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-21",
+        unlockDay: 21,
+        dateLabel: "December 21, 2026",
+        badge: "Dec",
+        displayDay: "21",
+        title: "Day 21: Winter Solstice",
+        note: "Shortest day of the year—warm drink on me.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-22",
+        unlockDay: 22,
+        dateLabel: "December 22, 2026",
+        badge: "Dec",
+        displayDay: "22",
+        title: "Day 22: Home Stretch",
+        note: "Three days to go.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-23",
+        unlockDay: 23,
+        dateLabel: "December 23, 2026",
+        badge: "Dec",
+        displayDay: "23",
+        title: "Day 23: Almost There",
+        note: "For any last-minute errands or treats.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-24",
+        unlockDay: 24,
+        dateLabel: "December 24, 2026",
+        badge: "Dec",
+        displayDay: "24",
+        title: "Day 24: Christmas Eve",
+        note: "Enjoy tonight.",
+        label: "$Digital Token",
+        code: "TBD"
+      },
+      {
+        id: "dec-25",
+        unlockDay: 25,
+        dateLabel: "December 25, 2026",
+        badge: "Dec",
+        displayDay: "25",
+        title: "Day 25: Merry Christmas",
+        note: "Merry Christmas, Samantha.",
+        label: "$",
+        code: "TBD"
+      }
+    ];
+
+    // =========================================================================
+    // APP LOGIC
+    // =========================================================================
+    const STORAGE_KEY = `samantha_advent_${TARGET_YEAR}`;
+    const urlParams = new URLSearchParams(window.location.search);
+    const isPreview = urlParams.get("preview") === "true";
+
+    if (isPreview) {
+      document.getElementById("previewBanner").style.display = "inline-block";
+    }
+
+    function getOpenedIds() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function markOpened(id) {
+      const opened = getOpenedIds();
+      if (!opened.includes(id)) {
+        opened.push(id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(opened));
+      }
+    }
+
+    function isItemUnlocked(unlockDay) {
+      if (isPreview) return true;
+      const now = new Date();
+      const unlockDate = new Date(TARGET_YEAR, TARGET_MONTH, unlockDay, 0, 0, 0);
+      return now >= unlockDate;
+    }
+
+    const grid = document.getElementById("calendarGrid");
+    const backdrop = document.getElementById("modalBackdrop");
+    const modalDate = document.getElementById("modalDate");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalNote = document.getElementById("modalNote");
+    const giftLabel = document.getElementById("giftLabel");
+    const giftCode = document.getElementById("giftCode");
+    const copyBtn = document.getElementById("copyBtn");
+    const openLinkBtn = document.getElementById("openLinkBtn");
+    const closeBtn = document.getElementById("closeBtn");
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      const openedIds = getOpenedIds();
+
+      GIFTS.forEach((item) => {
+        const unlocked = isItemUnlocked(item.unlockDay);
+        const opened = openedIds.includes(item.id);
+
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        if (item.isMakeup) tile.classList.add("makeup-tile");
+        if (!unlocked) tile.classList.add("locked");
+        else if (opened) tile.classList.add("opened");
+        else tile.classList.add("available");
+
+        let statusText = "Locked";
+        if (opened) statusText = "Opened";
+        else if (unlocked) statusText = "Tap to open";
+
+        if (item.isMakeup) {
+          tile.innerHTML = `
+            <div class="makeup-info">
+              <div class="tile-header"><span>${item.badge}</span></div>
+              <div class="tile-day">${item.displayDay}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 1.1rem; margin-bottom: 0.25rem;">${unlocked ? "&#128275;" : "&#128274;"}</div>
+              <div class="tile-status">${statusText}</div>
+            </div>
+          `;
+        } else {
+          tile.innerHTML = `
+            <div class="tile-header">
+              <span>${item.badge}</span>
+              <span>${unlocked ? "&#128275;" : "&#128274;"}</span>
+            </div>
+            <div class="tile-day">${item.displayDay}</div>
+            <div class="tile-status">${statusText}</div>
+          `;
+        }
+
+        tile.addEventListener("click", () => {
+          if (!unlocked) {
+            tile.classList.remove("shake");
+            void tile.offsetWidth;
+            tile.classList.add("shake");
+            return;
+          }
+          openModal(item);
+        });
+
+        grid.appendChild(tile);
+      });
+    }
+
+    function openModal(item) {
+      modalDate.textContent = item.dateLabel;
+      modalTitle.textContent = item.title;
+      modalNote.textContent = item.note;
+      giftLabel.textContent = item.label;
+      giftCode.textContent = item.code;
+      copyBtn.textContent = "Copy";
+
+      // Show "Open Link" button automatically if the code is a URL
+      const trimmedCode = item.code.trim();
+      if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
+        openLinkBtn.href = trimmedCode;
+        openLinkBtn.style.display = "inline-block";
+      } else {
+        openLinkBtn.style.display = "none";
+      }
+
+      backdrop.classList.add("active");
+
+      if (!isPreview) {
+        markOpened(item.id);
+        renderGrid();
+      }
+    }
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(giftCode.textContent).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
+      });
+    });
+
+    closeBtn.addEventListener("click", () => {
+      backdrop.classList.remove("active");
+    });
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        backdrop.classList.remove("active");
+      }
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
