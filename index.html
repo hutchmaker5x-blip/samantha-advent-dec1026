@@ -646,14 +646,15 @@
       copyBtn.textContent = "Copy";
 
       // Show "Open Link" button automatically if the code is a URL
-      const trimmedCode = item.code.trim();
-      if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
-        openLinkBtn.href = trimmedCode;
-        openLinkBtn.style.display = "inline-block";
-      } else {
-        openLinkBtn.style.display = "none";
-      }
-
+     // Show "Open Link" button automatically if the code is a URL
+   const trimmedCode = item.code.trim();
+   if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
+     giftCode.textContent = "Tap 'Open Link' to claim your e-Gift";
+     openLinkBtn.href = trimmedCode;
+     openLinkBtn.style.display = "inline-block";
+   } else {
+     openLinkBtn.style.display = "none";
+   }
       backdrop.classList.add("active");
 
       if (!isPreview) {
