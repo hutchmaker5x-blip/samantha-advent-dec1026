@@ -663,12 +663,13 @@
       }
     }
 
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard.writeText(giftCode.textContent).then(() => {
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
-      });
-    });
+   copyBtn.addEventListener("click", () => {
+   const textToCopy = openLinkBtn.style.display !== "none" ? openLinkBtn.href : giftCode.textContent;
+   navigator.clipboard.writeText(textToCopy).then(() => {
+     copyBtn.textContent = "Copied!";
+     setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
+   });
+ });
 
     closeBtn.addEventListener("click", () => {
       backdrop.classList.remove("active");
