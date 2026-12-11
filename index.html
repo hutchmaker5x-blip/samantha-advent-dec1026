@@ -6,18 +6,20 @@
   <title>Samantha's Advent Calendar</title>
   <style>
     :root {
-      --bg: #130f14;
-      --surface: #1d171f;
-      --surface-hover: #28202b;
-      --border: #3a2d3e;
+      --bg: #130e15;
+      --surface: #1e1621;
+      --surface-hover: #291e2e;
+      --border: #3d2c44;
       --accent: #ec4899;
       --accent-hover: #f472b6;
       --accent-soft: rgba(236, 72, 153, 0.14);
       --rose-gold: #f5b7c7;
+      --pine: #2dd4bf;
+      --gold: #fbbf24;
       --text: #f8f4f9;
       --muted: #a695ab;
-      --unlocked-bg: #231826;
-      --unlocked-border: #703457;
+      --unlocked-bg: #241728;
+      --unlocked-border: #7a355d;
     }
 
     * {
@@ -29,32 +31,128 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(circle at top center, rgba(236, 72, 153, 0.08), transparent 60%);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(236, 72, 153, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(45, 212, 191, 0.07), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.06), transparent 55%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 2.5rem 1.25rem 4rem;
+      padding: 0 1.25rem 4rem;
       line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Twinkling Holiday String Lights */
+    .light-strand {
+      display: flex;
+      justify-content: center;
+      gap: clamp(14px, 4vw, 32px);
+      width: 100%;
+      max-width: 760px;
+      padding: 0.75rem 0 1.25rem;
+      border-top: 2px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 0.75rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      position: relative;
+      animation: twinkle 2.4s infinite ease-in-out;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 6px;
+      height: 4px;
+      background: #4b5563;
+      border-radius: 1px;
+    }
+
+    .bulb:nth-child(4n+1) {
+      background: #f472b6;
+      box-shadow: 0 0 10px #f472b6, 0 0 18px rgba(244, 114, 182, 0.5);
+      animation-delay: 0s;
+    }
+
+    .bulb:nth-child(4n+2) {
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.45);
+      animation-delay: 0.6s;
+    }
+
+    .bulb:nth-child(4n+3) {
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399, 0 0 18px rgba(52, 211, 153, 0.45);
+      animation-delay: 1.2s;
+    }
+
+    .bulb:nth-child(4n+4) {
+      background: #f8fafc;
+      box-shadow: 0 0 10px #f8fafc, 0 0 18px rgba(248, 250, 252, 0.45);
+      animation-delay: 1.8s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+
+    /* Falling Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    header, main {
+      position: relative;
+      z-index: 2;
     }
 
     header {
       text-align: center;
       max-width: 640px;
-      margin-bottom: 2.25rem;
+      margin-bottom: 2.15rem;
+    }
+
+    .holiday-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--rose-gold);
+      background: rgba(236, 72, 153, 0.12);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
     }
 
     header h1 {
-      font-size: clamp(1.85rem, 4.5vw, 2.65rem);
+      font-size: clamp(1.9rem, 4.5vw, 2.7rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
       color: var(--text);
     }
 
     header h1 span {
       color: var(--accent-hover);
+      text-shadow: 0 0 24px rgba(244, 114, 182, 0.25);
     }
 
     header p {
@@ -84,16 +182,36 @@
     .tile {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       aspect-ratio: 1 / 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 1rem;
       cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
       position: relative;
       user-select: none;
+      overflow: hidden;
+    }
+
+    /* Subtle festive corner ribbon on unlocked, unopened tiles */
+    .tile.available::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 26px 26px 0;
+      border-color: transparent var(--accent) transparent transparent;
+      opacity: 0.85;
+    }
+
+    .tile.available {
+      border-color: rgba(244, 114, 182, 0.55);
+      box-shadow: 0 4px 18px rgba(236, 72, 153, 0.12);
     }
 
     /* Full-width banner styling for the Dec 1-9 Make-Up Day */
@@ -104,7 +222,7 @@
       flex-direction: row;
       align-items: center;
       padding: 1.15rem 1.35rem;
-      background: linear-gradient(135deg, #241827 0%, #1d171f 100%);
+      background: linear-gradient(135deg, #28192d 0%, #1e1621 65%, #192423 100%);
       border-color: rgba(236, 72, 153, 0.45);
     }
 
@@ -119,10 +237,10 @@
     }
 
     .tile:hover:not(.locked) {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
       background: var(--surface-hover);
       border-color: var(--accent-hover);
-      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.12);
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.18);
     }
 
     .tile.locked {
@@ -173,7 +291,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(10, 7, 11, 0.82);
+      background: rgba(10, 7, 12, 0.84);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -186,13 +305,20 @@
     }
 
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: linear-gradient(180deg, #231927 0%, #1a131d 100%);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      border-radius: 16px;
       max-width: 470px;
       width: 100%;
       padding: 1.75rem;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(236, 72, 153, 0.15);
+      position: relative;
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-date {
@@ -218,8 +344,8 @@
     }
 
     .gift-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: rgba(15, 10, 17, 0.85);
+      border: 1px dashed rgba(244, 114, 182, 0.45);
       border-radius: 10px;
       padding: 1rem;
       margin-bottom: 1.35rem;
@@ -229,7 +355,7 @@
       font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--muted);
+      color: var(--rose-gold);
       margin-bottom: 0.45rem;
     }
 
@@ -244,7 +370,7 @@
     .gift-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.92rem;
-      color: var(--rose-gold);
+      color: var(--text);
       word-break: break-all;
       flex: 1;
       min-width: 180px;
@@ -311,7 +437,16 @@
 </head>
 <body>
 
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="light-strand" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
   <header>
+    <div class="holiday-tag">&#10052; Holiday Countdown &#10052;</div>
     <h1><span>Samantha's</span> Advent Calendar</h1>
     <p>A little something every day from December 10 through Christmas.</p>
     <div id="previewBanner" class="preview-banner">Preview Mode Active — All dates unlocked for testing</div>
@@ -340,13 +475,12 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION: Edit your Make-Up Day & Dec 10–25 gifts below
-    // Leave "TBD" for future days you haven't bought yet!
+    // CONFIGURATION: Keep your existing GIFTS array here!
     // =========================================================================
     const TARGET_YEAR = 2026;
     const TARGET_MONTH = 11; // 0-indexed: 11 = December
 
-    const GIFTS = [
+     const GIFTS = [
     {
      id: "makeup",
      unlockDay: 10,
@@ -387,9 +521,9 @@
         dateLabel: "December 12, 2026",
         badge: "Dec",
         displayDay: "12",
-        title: "Day 12: TBD",
-        note: "Note.",
-        label: "$Digital Token",
+        title: "Day 12: Lunch Covered",
+        note: "Grab whatever sounds good today.",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -399,8 +533,8 @@
         badge: "Dec",
         displayDay: "13",
         title: "Day 13: Weekend Vibe",
-        note: "STBD.",
-        label: "$Digital Token",
+        note: "Something small for the weekend.",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -410,8 +544,8 @@
         badge: "Dec",
         displayDay: "14",
         title: "Day 14: Sunday Reset",
-        note: "TBD.",
-        label: "$Digital Token",
+        note: "Easy Sunday treat on me.",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -421,8 +555,8 @@
         badge: "Dec",
         displayDay: "15",
         title: "Day 15: Monday Boost",
-        note: "TBD.",
-        label: "$Digital Token",
+        note: "To start the week off right.",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -432,8 +566,8 @@
         badge: "Dec",
         displayDay: "16",
         title: "Day 16: Halfway Point",
-        note: "TBD.",
-        label: "$Digital Token",
+        note: "Take a break for yourself today.",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -444,7 +578,7 @@
         displayDay: "17",
         title: "Day 17: Just Because",
         note: "One week out from Christmas Eve.",
-        label: "$Digital Token",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -454,8 +588,8 @@
         badge: "Dec",
         displayDay: "18",
         title: "Day 18: Friday Night",
-        note: "TBD.",
-        label: "$Digital Token",
+        note: "Put this toward dinner or a movie tonight.",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -465,8 +599,8 @@
         badge: "Dec",
         displayDay: "19",
         title: "Day 19: Saturday Run",
-        note: "TBD.",
-        label: "$Digital Token",
+        note: "Fuel for whatever you're up to today.",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -477,7 +611,7 @@
         displayDay: "20",
         title: "Day 20: Cozy Sunday",
         note: "Five days left.",
-        label: "$Digital Token",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -488,7 +622,7 @@
         displayDay: "21",
         title: "Day 21: Winter Solstice",
         note: "Shortest day of the year—warm drink on me.",
-        label: "$Digital Token",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -499,7 +633,7 @@
         displayDay: "22",
         title: "Day 22: Home Stretch",
         note: "Three days to go.",
-        label: "$Digital Token",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -510,7 +644,7 @@
         displayDay: "23",
         title: "Day 23: Almost There",
         note: "For any last-minute errands or treats.",
-        label: "$Digital Token",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -521,7 +655,7 @@
         displayDay: "24",
         title: "Day 24: Christmas Eve",
         note: "Enjoy tonight.",
-        label: "$Digital Token",
+        label: "$10 Digital Token",
         code: "TBD"
       },
       {
@@ -532,7 +666,7 @@
         displayDay: "25",
         title: "Day 25: Merry Christmas",
         note: "Merry Christmas, Samantha.",
-        label: "$",
+        label: "$10 Finale Token",
         code: "TBD"
       }
     ];
@@ -599,7 +733,9 @@
 
         let statusText = "Locked";
         if (opened) statusText = "Opened";
-        else if (unlocked) statusText = "Tap to open";
+        else if (unlocked) statusText = "Tap to unwrap";
+
+        const icon = opened ? "&#10024;" : (unlocked ? "&#127873;" : "&#128274;");
 
         if (item.isMakeup) {
           tile.innerHTML = `
@@ -608,7 +744,7 @@
               <div class="tile-day">${item.displayDay}</div>
             </div>
             <div style="text-align: right;">
-              <div style="font-size: 1.1rem; margin-bottom: 0.25rem;">${unlocked ? "&#128275;" : "&#128274;"}</div>
+              <div style="font-size: 1.2rem; margin-bottom: 0.25rem;">${icon}</div>
               <div class="tile-status">${statusText}</div>
             </div>
           `;
@@ -616,7 +752,7 @@
           tile.innerHTML = `
             <div class="tile-header">
               <span>${item.badge}</span>
-              <span>${unlocked ? "&#128275;" : "&#128274;"}</span>
+              <span>${icon}</span>
             </div>
             <div class="tile-day">${item.displayDay}</div>
             <div class="tile-status">${statusText}</div>
@@ -645,17 +781,18 @@
       giftCode.textContent = item.code;
       copyBtn.textContent = "Copy";
 
-     // Show either "Open Link" (for URLs) or "Copy" (for codes)
-   const trimmedCode = item.code.trim();
-   if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
-     giftCode.textContent = "Tap 'Open Link' to claim your e-Gift";
-     openLinkBtn.href = trimmedCode;
-     openLinkBtn.style.display = "inline-block";
-     copyBtn.style.display = "none";
-   } else {
-     openLinkBtn.style.display = "none";
-     copyBtn.style.display = "inline-block";
-   }
+      // Either/Or: Show "Open Link" for URLs, or "Copy" for codes
+      const trimmedCode = item.code.trim();
+      if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
+        giftCode.textContent = "Tap 'Open Link' to claim your e-Gift";
+        openLinkBtn.href = trimmedCode;
+        openLinkBtn.style.display = "inline-block";
+        copyBtn.style.display = "none";
+      } else {
+        openLinkBtn.style.display = "none";
+        copyBtn.style.display = "inline-block";
+      }
+
       backdrop.classList.add("active");
 
       if (!isPreview) {
@@ -664,13 +801,12 @@
       }
     }
 
-   copyBtn.addEventListener("click", () => {
-   const textToCopy = openLinkBtn.style.display !== "none" ? openLinkBtn.href : giftCode.textContent;
-   navigator.clipboard.writeText(textToCopy).then(() => {
-     copyBtn.textContent = "Copied!";
-     setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
-   });
- });
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(giftCode.textContent).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
+      });
+    });
 
     closeBtn.addEventListener("click", () => {
       backdrop.classList.remove("active");
@@ -681,6 +817,56 @@
         backdrop.classList.remove("active");
       }
     });
+
+    // =========================================================================
+    // SUBTLE FALLING SNOW EFFECT (Lightweight Canvas)
+    // =========================================================================
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      resizeSnow();
+      const count = Math.min(45, Math.floor(window.innerWidth / 22));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.8,
+        speed: Math.random() * 0.65 + 0.25,
+        drift: Math.random() * 0.4 - 0.2,
+        opacity: Math.random() * 0.45 + 0.15
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flakes.forEach((f) => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 248, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speed;
+        f.x += f.drift;
+
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", resizeSnow);
+    initSnow();
+    drawSnow();
 
     renderGrid();
   </script>
