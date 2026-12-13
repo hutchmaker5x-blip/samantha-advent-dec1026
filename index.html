@@ -726,6 +726,7 @@
     const pinContainer = document.getElementById("pinContainer");
     const giftPin = document.getElementById("giftPin");
     const copyPinBtn = document.getElementById("copyPinBtn");
+    const closeBtn = document.getElementById("closeBtn");
 
     function renderGrid() {
       grid.innerHTML = "";
@@ -835,6 +836,10 @@
         setTimeout(() => (copyPinBtn.textContent = "Copy PIN"), 1800);
       });
     });
+
+    closeBtn.addEventListener("click", () => {
+   backdrop.classList.remove("active");
+ });
 
     // =========================================================================
     // SUBTLE FALLING SNOW EFFECT (Lightweight Canvas)
