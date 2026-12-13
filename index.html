@@ -195,7 +195,6 @@
       overflow: hidden;
     }
 
-    /* Subtle festive corner ribbon on unlocked, unopened tiles */
     .tile.available::after {
       content: "";
       position: absolute;
@@ -214,7 +213,6 @@
       box-shadow: 0 4px 18px rgba(236, 72, 153, 0.12);
     }
 
-    /* Full-width banner styling for the Dec 1-9 Make-Up Day */
     .tile.makeup-tile {
       grid-column: 1 / -1;
       aspect-ratio: auto;
@@ -418,6 +416,7 @@
       color: var(--text);
       width: 100%;
       text-align: center;
+      display: block;
     }
 
     .btn-secondary:hover {
@@ -476,15 +475,18 @@
           </div>
         </div>
       </div>
+      <button class="btn btn-secondary" id="closeBtn">Close</button>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
-    // CONFIGURATION: Keep your existing GIFTS array here!
+    // CONFIGURATION: Paste your saved GIFTS array right below!
     // =========================================================================
     const TARGET_YEAR = 2026;
     const TARGET_MONTH = 11; // 0-indexed: 11 = December
 
-     const GIFTS = [
+   const GIFTS = [
     {
      id: "makeup",
      unlockDay: 10,
@@ -781,7 +783,7 @@
       });
     }
 
-   function openModal(item) {
+    function openModal(item) {
       modalDate.textContent = item.dateLabel;
       modalTitle.textContent = item.title;
       modalNote.textContent = item.note;
@@ -789,7 +791,7 @@
       giftCode.textContent = item.code;
       copyBtn.textContent = item.pin ? "Copy Card #" : "Copy";
 
-      // Show either "Open Link" (for URLs) or "Copy" (for codes)
+      // Either/Or: Show "Open Link" for URLs, or "Copy" for codes
       const trimmedCode = item.code.trim();
       if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
         giftCode.textContent = "Tap 'Open Link' to claim your e-Gift";
@@ -831,6 +833,16 @@
         copyPinBtn.textContent = "Copied!";
         setTimeout(() => (copyPinBtn.textContent = "Copy PIN"), 1800);
       });
+    });
+
+    closeBtn.addEventListener("click", () => {
+      backdrop.classList.remove("active");
+    });
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        backdrop.classList.remove("active");
+      }
     });
 
     // =========================================================================
