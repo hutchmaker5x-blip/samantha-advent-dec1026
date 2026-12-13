@@ -468,10 +468,14 @@
             <button class="btn" id="copyBtn">Copy</button>
           </div>
         </div>
+        <div id="pinContainer" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed rgba(244, 114, 182, 0.3);">
+          <div class="gift-label">Security Code / PIN</div>
+          <div class="gift-code-row">
+            <span class="gift-code" id="giftPin"></span>
+            <button class="btn" id="copyPinBtn">Copy PIN</button>
+          </div>
+        </div>
       </div>
-      <button class="btn btn-secondary" id="closeBtn">Close</button>
-    </div>
-  </div>
 
   <script>
     // =========================================================================
@@ -716,6 +720,9 @@
     const copyBtn = document.getElementById("copyBtn");
     const openLinkBtn = document.getElementById("openLinkBtn");
     const closeBtn = document.getElementById("closeBtn");
+    const pinContainer = document.getElementById("pinContainer");
+    const giftPin = document.getElementById("giftPin");
+    const copyPinBtn = document.getElementById("copyPinBtn");
 
     function renderGrid() {
       grid.innerHTML = "";
@@ -774,15 +781,15 @@
       });
     }
 
-    function openModal(item) {
+   function openModal(item) {
       modalDate.textContent = item.dateLabel;
       modalTitle.textContent = item.title;
       modalNote.textContent = item.note;
       giftLabel.textContent = item.label;
       giftCode.textContent = item.code;
-      copyBtn.textContent = "Copy";
+      copyBtn.textContent = item.pin ? "Copy Card #" : "Copy";
 
-      // Either/Or: Show "Open Link" for URLs, or "Copy" for codes
+      // Show either "Open Link" (for URLs) or "Copy" (for codes)
       const trimmedCode = item.code.trim();
       if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
         giftCode.textContent = "Tap 'Open Link' to claim your e-Gift";
@@ -794,6 +801,15 @@
         copyBtn.style.display = "inline-block";
       }
 
+      // Show stacked PIN row if this gift includes a pin
+      if (item.pin) {
+        giftPin.textContent = item.pin;
+        copyPinBtn.textContent = "Copy PIN";
+        pinContainer.style.display = "block";
+      } else {
+        pinContainer.style.display = "none";
+      }
+
       backdrop.classList.add("active");
 
       if (!isPreview) {
@@ -803,20 +819,18 @@
     }
 
     copyBtn.addEventListener("click", () => {
+      const originalLabel = copyBtn.textContent;
       navigator.clipboard.writeText(giftCode.textContent).then(() => {
         copyBtn.textContent = "Copied!";
-        setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
+        setTimeout(() => (copyBtn.textContent = originalLabel), 1800);
       });
     });
 
-    closeBtn.addEventListener("click", () => {
-      backdrop.classList.remove("active");
-    });
-
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) {
-        backdrop.classList.remove("active");
-      }
+    copyPinBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(giftPin.textContent).then(() => {
+        copyPinBtn.textContent = "Copied!";
+        setTimeout(() => (copyPinBtn.textContent = "Copy PIN"), 1800);
+      });
     });
 
     // =========================================================================
