@@ -459,7 +459,7 @@
       <div class="modal-date" id="modalDate"></div>
       <h2 class="modal-title" id="modalTitle"></h2>
       <p class="modal-note" id="modalNote"></p>
-     <div class="gift-box">
+      <div class="gift-box">
         <div class="gift-label" id="giftLabel">Digital Token</div>
         <div class="gift-code-row">
           <span class="gift-code" id="giftCode"></span>
@@ -476,9 +476,6 @@
           </div>
         </div>
       </div>
-      <button class="btn btn-secondary" id="closeBtn">Close</button>
-    </div>
-  </div>
 
   <script>
     // =========================================================================
@@ -726,7 +723,6 @@
     const pinContainer = document.getElementById("pinContainer");
     const giftPin = document.getElementById("giftPin");
     const copyPinBtn = document.getElementById("copyPinBtn");
-    const closeBtn = document.getElementById("closeBtn");
 
     function renderGrid() {
       grid.innerHTML = "";
@@ -836,10 +832,6 @@
         setTimeout(() => (copyPinBtn.textContent = "Copy PIN"), 1800);
       });
     });
-
-    closeBtn.addEventListener("click", () => {
-   backdrop.classList.remove("active");
- });
 
     // =========================================================================
     // SUBTLE FALLING SNOW EFFECT (Lightweight Canvas)
