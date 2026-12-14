@@ -308,6 +308,8 @@
       border-radius: 16px;
       max-width: 470px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 1.75rem;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(236, 72, 153, 0.15);
       position: relative;
@@ -332,6 +334,16 @@
       font-size: 1.45rem;
       font-weight: 700;
       margin-bottom: 0.85rem;
+    }
+
+    .modal-image {
+      display: none;
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(244, 114, 182, 0.35);
     }
 
     .modal-note {
@@ -372,6 +384,13 @@
       word-break: break-all;
       flex: 1;
       min-width: 180px;
+    }
+
+    .pin-section {
+      display: none;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed rgba(244, 114, 182, 0.3);
     }
 
     .btn-group {
@@ -457,6 +476,7 @@
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-date" id="modalDate"></div>
       <h2 class="modal-title" id="modalTitle"></h2>
+      <img class="modal-image" id="modalImage" src="" alt="" />
       <p class="modal-note" id="modalNote"></p>
       <div class="gift-box">
         <div class="gift-label" id="giftLabel">Digital Token</div>
@@ -467,7 +487,7 @@
             <button class="btn" id="copyBtn">Copy</button>
           </div>
         </div>
-        <div id="pinContainer" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed rgba(244, 114, 182, 0.3);">
+        <div class="pin-section" id="pinContainer">
           <div class="gift-label">Security Code / PIN</div>
           <div class="gift-code-row">
             <span class="gift-code" id="giftPin"></span>
@@ -482,6 +502,9 @@
   <script>
     // =========================================================================
     // CONFIGURATION: Paste your saved GIFTS array right below!
+    // Optional fields per day:
+    //   image: "starbucks.png",   <-- shows an uploaded image in the modal
+    //   pin: "12345678",          <-- adds a second stacked Copy PIN row
     // =========================================================================
     const TARGET_YEAR = 2026;
     const TARGET_MONTH = 11; // 0-indexed: 11 = December
@@ -550,11 +573,12 @@
         dateLabel: "December 14, 2026",
         badge: "Dec",
         displayDay: "14",
-        title: "Day 14: Sunday Reset",
-        note: "Easy Sunday treat on me.",
+        title: "Day 14: Mystery Plush",
+        image: "sanrio.jpg",
+        note: "Time for a Throne gift.",
         label: "$10 Digital Token",
         code: "TBD"
-      },
+      },    
       {
         id: "dec-15",
         unlockDay: 15,
@@ -716,6 +740,7 @@
     const backdrop = document.getElementById("modalBackdrop");
     const modalDate = document.getElementById("modalDate");
     const modalTitle = document.getElementById("modalTitle");
+    const modalImage = document.getElementById("modalImage");
     const modalNote = document.getElementById("modalNote");
     const giftLabel = document.getElementById("giftLabel");
     const giftCode = document.getElementById("giftCode");
@@ -791,7 +816,17 @@
       giftCode.textContent = item.code;
       copyBtn.textContent = item.pin ? "Copy Card #" : "Copy";
 
-      // Either/Or: Show "Open Link" for URLs, or "Copy" for codes
+      // Show optional image if provided
+      if (item.image) {
+        modalImage.src = item.image;
+        modalImage.alt = item.title;
+        modalImage.style.display = "block";
+      } else {
+        modalImage.style.display = "none";
+        modalImage.src = "";
+      }
+
+      // Show either "Open Link" (for URLs) or "Copy" (for codes)
       const trimmedCode = item.code.trim();
       if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
         giftCode.textContent = "Tap 'Open Link' to claim your e-Gift";
