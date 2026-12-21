@@ -660,9 +660,11 @@
         badge: "Dec",
         displayDay: "21",
         title: "Day 21: Winter Solstice",
-        note: "Shortest day of the year—warm drink on me.",
-        label: "$10 Digital Token",
-        code: "TBD"
+        note: "Shortest day of the year—double drop of treats and warm drinks on me!",
+        label: "Starbucks Card Number",
+        code: "6109123456789012",
+        pinLabel: "Dunkin' e-Gift",
+        pin: "https://YOUR-DUNKIN-LINK-HERE"
       },
       {
         id: "dec-22",
@@ -846,22 +848,30 @@
         copyBtn.style.display = "inline-block";
       }
 
-      // Show stacked PIN row if this gift includes a pin
-      if (item.pin) {
-        giftPin.textContent = item.pin;
-        copyPinBtn.textContent = "Copy PIN";
-        pinContainer.style.display = "block";
-      } else {
-        pinContainer.style.display = "none";
-      }
+      // Show stacked second row (handles either a PIN or a second link!)
+   if (item.pin) {
+     const pinLabelEl = pinContainer.querySelector(".gift-label");
+     if (pinLabelEl) pinLabelEl.textContent = item.pinLabel || "Security Code / PIN";
 
-      backdrop.classList.add("active");
-
-      if (!isPreview) {
-        markOpened(item.id);
-        renderGrid();
-      }
-    }
+     const trimmedPin = item.pin.trim();
+     if (trimmedPin.startsWith("http://") || trimmedPin.startsWith("https://")) {
+       giftPin.textContent = "Tap 'Open Link' to claim your e-Gift";
+       copyPinBtn.textContent = "Open Link";
+       copyPinBtn.onclick = () => window.open(trimmedPin, "_blank", "noopener,noreferrer");
+     } else {
+       giftPin.textContent = item.pin;
+       copyPinBtn.textContent = "Copy PIN";
+       copyPinBtn.onclick = () => {
+         navigator.clipboard.writeText(giftPin.textContent).then(() => {
+           copyPinBtn.textContent = "Copied!";
+           setTimeout(() => (copyPinBtn.textContent = "Copy PIN"), 1800);
+         });
+       };
+     }
+     pinContainer.style.display = "block";
+   } else {
+     pinContainer.style.display = "none";
+   }
 
     copyBtn.addEventListener("click", () => {
       const originalLabel = copyBtn.textContent;
