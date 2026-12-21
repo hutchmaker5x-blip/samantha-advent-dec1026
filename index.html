@@ -488,10 +488,13 @@
           </div>
         </div>
         <div class="pin-section" id="pinContainer">
-          <div class="gift-label">Security Code / PIN</div>
+          <div class="gift-label" id="pinLabel">Security Code / PIN</div>
           <div class="gift-code-row">
             <span class="gift-code" id="giftPin"></span>
-            <button class="btn" id="copyPinBtn">Copy PIN</button>
+            <div class="btn-group">
+              <a class="btn btn-outline" id="openPinLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">Open Link</a>
+              <button class="btn" id="copyPinBtn">Copy PIN</button>
+            </div>
           </div>
         </div>
       </div>
@@ -502,14 +505,17 @@
   <script>
     // =========================================================================
     // CONFIGURATION: Paste your saved GIFTS array right below!
+    // Both `code` and `pin` automatically show "Open Link" for URLs
+    // or "Copy" for codes/numbers.
     // Optional fields per day:
-    //   image: "starbucks.png",   <-- shows an uploaded image in the modal
-    //   pin: "12345678",          <-- adds a second stacked Copy PIN row
+    //   image: "starbucks.png",     <-- shows an uploaded image in the modal
+    //   pinLabel: "Dunkin' e-Gift", <-- custom heading for the second row
+    //   pin: "12345678" or "https://..."
     // =========================================================================
     const TARGET_YEAR = 2026;
     const TARGET_MONTH = 11; // 0-indexed: 11 = December
 
-   const GIFTS = [
+    const GIFTS = [
     {
      id: "makeup",
      unlockDay: 10,
@@ -756,10 +762,12 @@
     const giftCode = document.getElementById("giftCode");
     const copyBtn = document.getElementById("copyBtn");
     const openLinkBtn = document.getElementById("openLinkBtn");
-    const closeBtn = document.getElementById("closeBtn");
     const pinContainer = document.getElementById("pinContainer");
+    const pinLabel = document.getElementById("pinLabel");
     const giftPin = document.getElementById("giftPin");
+    const openPinLinkBtn = document.getElementById("openPinLinkBtn");
     const copyPinBtn = document.getElementById("copyPinBtn");
+    const closeBtn = document.getElementById("closeBtn");
 
     function renderGrid() {
       grid.innerHTML = "";
@@ -823,10 +831,8 @@
       modalTitle.textContent = item.title;
       modalNote.textContent = item.note;
       giftLabel.textContent = item.label;
-      giftCode.textContent = item.code;
-      copyBtn.textContent = item.pin ? "Copy Card #" : "Copy";
 
-      // Show optional image if provided
+      // Optional image
       if (item.image) {
         modalImage.src = item.image;
         modalImage.alt = item.title;
@@ -836,42 +842,47 @@
         modalImage.src = "";
       }
 
-      // Show either "Open Link" (for URLs) or "Copy" (for codes)
-      const trimmedCode = item.code.trim();
+      // Row 1 (code): auto-switch between Open Link and Copy
+      const trimmedCode = (item.code || "").trim();
       if (trimmedCode.startsWith("http://") || trimmedCode.startsWith("https://")) {
         giftCode.textContent = "Tap 'Open Link' to claim your e-Gift";
         openLinkBtn.href = trimmedCode;
         openLinkBtn.style.display = "inline-block";
         copyBtn.style.display = "none";
       } else {
+        giftCode.textContent = item.code;
+        copyBtn.textContent = item.pin && !item.pinLabel ? "Copy Card #" : "Copy";
         openLinkBtn.style.display = "none";
         copyBtn.style.display = "inline-block";
       }
 
-      // Show stacked second row (handles either a PIN or a second link!)
-   if (item.pin) {
-     const pinLabelEl = pinContainer.querySelector(".gift-label");
-     if (pinLabelEl) pinLabelEl.textContent = item.pinLabel || "Security Code / PIN";
+      // Row 2 (pin): auto-switch between Open Link and Copy
+      if (item.pin) {
+        pinLabel.textContent = item.pinLabel || "Security Code / PIN";
+        const trimmedPin = item.pin.trim();
+        if (trimmedPin.startsWith("http://") || trimmedPin.startsWith("https://")) {
+          giftPin.textContent = "Tap 'Open Link' to claim your e-Gift";
+          openPinLinkBtn.href = trimmedPin;
+          openPinLinkBtn.style.display = "inline-block";
+          copyPinBtn.style.display = "none";
+        } else {
+          giftPin.textContent = item.pin;
+          copyPinBtn.textContent = item.pinLabel ? "Copy" : "Copy PIN";
+          openPinLinkBtn.style.display = "none";
+          copyPinBtn.style.display = "inline-block";
+        }
+        pinContainer.style.display = "block";
+      } else {
+        pinContainer.style.display = "none";
+      }
 
-     const trimmedPin = item.pin.trim();
-     if (trimmedPin.startsWith("http://") || trimmedPin.startsWith("https://")) {
-       giftPin.textContent = "Tap 'Open Link' to claim your e-Gift";
-       copyPinBtn.textContent = "Open Link";
-       copyPinBtn.onclick = () => window.open(trimmedPin, "_blank", "noopener,noreferrer");
-     } else {
-       giftPin.textContent = item.pin;
-       copyPinBtn.textContent = "Copy PIN";
-       copyPinBtn.onclick = () => {
-         navigator.clipboard.writeText(giftPin.textContent).then(() => {
-           copyPinBtn.textContent = "Copied!";
-           setTimeout(() => (copyPinBtn.textContent = "Copy PIN"), 1800);
-         });
-       };
-     }
-     pinContainer.style.display = "block";
-   } else {
-     pinContainer.style.display = "none";
-   }
+      backdrop.classList.add("active");
+
+      if (!isPreview) {
+        markOpened(item.id);
+        renderGrid();
+      }
+    }
 
     copyBtn.addEventListener("click", () => {
       const originalLabel = copyBtn.textContent;
@@ -882,9 +893,10 @@
     });
 
     copyPinBtn.addEventListener("click", () => {
+      const originalLabel = copyPinBtn.textContent;
       navigator.clipboard.writeText(giftPin.textContent).then(() => {
         copyPinBtn.textContent = "Copied!";
-        setTimeout(() => (copyPinBtn.textContent = "Copy PIN"), 1800);
+        setTimeout(() => (copyPinBtn.textContent = originalLabel), 1800);
       });
     });
 
