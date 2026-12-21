@@ -497,6 +497,16 @@
             </div>
           </div>
         </div>
+        <div class="pin-section" id="extraContainer">
+          <div class="gift-label" id="extraLabel">Bonus Item</div>
+          <div class="gift-code-row">
+            <span class="gift-code" id="giftExtra"></span>
+            <div class="btn-group">
+              <a class="btn btn-outline" id="openExtraLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">Open Link</a>
+              <button class="btn" id="copyExtraBtn">Copy</button>
+            </div>
+          </div>
+        </div>
       </div>
       <button class="btn btn-secondary" id="closeBtn">Close</button>
     </div>
@@ -505,17 +515,19 @@
   <script>
     // =========================================================================
     // CONFIGURATION: Paste your saved GIFTS array right below!
-    // Both `code` and `pin` automatically show "Open Link" for URLs
-    // or "Copy" for codes/numbers.
+    // All three rows (`code`, `pin`, and `extra`) automatically show
+    // "Open Link" for URLs or "Copy" for codes/numbers.
     // Optional fields per day:
-    //   image: "starbucks.png",     <-- shows an uploaded image in the modal
-    //   pinLabel: "Dunkin' e-Gift", <-- custom heading for the second row
-    //   pin: "12345678" or "https://..."
+    //   image: "starbucks.png",          <-- shows an uploaded image in the modal
+    //   pinLabel: "Starbucks Security PIN",
+    //   pin: "12345678",
+    //   extraLabel: "Dunkin' e-Gift",
+    //   extra: "https://..."
     // =========================================================================
     const TARGET_YEAR = 2026;
     const TARGET_MONTH = 11; // 0-indexed: 11 = December
 
-    const GIFTS = [
+   const GIFTS = [
     {
      id: "makeup",
      unlockDay: 10,
@@ -667,10 +679,12 @@
         displayDay: "21",
         title: "Day 21: Winter Solstice",
         note: "Shortest day of the year—double drop of treats and warm drinks on me!",
-        label: "Starbucks Card Number",
+        label: "Starbucks Card #",
         code: "6109123456789012",
-        pinLabel: "Dunkin' e-Gift",
-        pin: "https://YOUR-DUNKIN-LINK-HERE"
+        pinLabel: "Starbucks Security PIN",
+        pin: "12345678",
+        extraLabel: "Dunkin' e-Gift",
+        extra: "https://YOUR-DUNKIN-LINK-HERE"
       },
       {
         id: "dec-22",
@@ -717,7 +731,6 @@
         code: "TBD"
       }
     ];
-
     // =========================================================================
     // APP LOGIC
     // =========================================================================
@@ -767,6 +780,11 @@
     const giftPin = document.getElementById("giftPin");
     const openPinLinkBtn = document.getElementById("openPinLinkBtn");
     const copyPinBtn = document.getElementById("copyPinBtn");
+    const extraContainer = document.getElementById("extraContainer");
+    const extraLabel = document.getElementById("extraLabel");
+    const giftExtra = document.getElementById("giftExtra");
+    const openExtraLinkBtn = document.getElementById("openExtraLinkBtn");
+    const copyExtraBtn = document.getElementById("copyExtraBtn");
     const closeBtn = document.getElementById("closeBtn");
 
     function renderGrid() {
@@ -876,6 +894,26 @@
         pinContainer.style.display = "none";
       }
 
+      // Row 3 (extra): auto-switch between Open Link and Copy
+      if (item.extra) {
+        extraLabel.textContent = item.extraLabel || "Bonus Item";
+        const trimmedExtra = item.extra.trim();
+        if (trimmedExtra.startsWith("http://") || trimmedExtra.startsWith("https://")) {
+          giftExtra.textContent = "Tap 'Open Link' to claim your e-Gift";
+          openExtraLinkBtn.href = trimmedExtra;
+          openExtraLinkBtn.style.display = "inline-block";
+          copyExtraBtn.style.display = "none";
+        } else {
+          giftExtra.textContent = item.extra;
+          copyExtraBtn.textContent = "Copy";
+          openExtraLinkBtn.style.display = "none";
+          copyExtraBtn.style.display = "inline-block";
+        }
+        extraContainer.style.display = "block";
+      } else {
+        extraContainer.style.display = "none";
+      }
+
       backdrop.classList.add("active");
 
       if (!isPreview) {
@@ -897,6 +935,14 @@
       navigator.clipboard.writeText(giftPin.textContent).then(() => {
         copyPinBtn.textContent = "Copied!";
         setTimeout(() => (copyPinBtn.textContent = originalLabel), 1800);
+      });
+    });
+
+    copyExtraBtn.addEventListener("click", () => {
+      const originalLabel = copyExtraBtn.textContent;
+      navigator.clipboard.writeText(giftExtra.textContent).then(() => {
+        copyExtraBtn.textContent = "Copied!";
+        setTimeout(() => (copyExtraBtn.textContent = originalLabel), 1800);
       });
     });
 
